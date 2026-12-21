@@ -2,6 +2,12 @@ name: Build iPhone IPA
 
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "macOS runner label"
+        required: true
+        default: "xcode-27"
+        type: string
 
 permissions:
   contents: write
@@ -9,7 +15,7 @@ permissions:
 jobs:
   build-ipa:
     name: Build unsigned IPA
-    runs-on: xcode-27
+    runs-on: ${{ inputs.runner || 'xcode-27' }}
     steps:
       - name: Check out the app
         uses: actions/checkout@v7
