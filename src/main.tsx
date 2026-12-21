@@ -4,7 +4,9 @@ import '@fontsource-variable/manrope';
 import '@fontsource/barlow-condensed/latin-600.css';
 import '@fontsource/barlow-condensed/latin-700.css';
 import '@fontsource/barlow-condensed/latin-800.css';
-import './styles.css';
+import './styles/base.css';
+import './styles/session.css';
+import './styles/motion.css';
 import App from './App';
 
 createRoot(document.getElementById('root')!).render(
