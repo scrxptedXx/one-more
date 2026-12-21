@@ -1,0 +1,15 @@
+node_modules
+dist
+dist-ssr
+*.local
+.DS_Store
+npm-debug.log*
+.logs
+
+# Native iOS build output
+ios/App/CapApp-SPM/symlinks
+ios/App/CapApp-SPM/.build
+ios/App/CapApp-SPM/.swiftpm
+build
+Payload
+*.ipa
