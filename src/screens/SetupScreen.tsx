@@ -1,187 +1,112 @@
-import type { FormEvent } from 'react';
-import { ArrowRightIcon, MinusIcon, PlusIcon } from '../components/Icons';
-import { TopBar } from '../components/TopBar';
+import { useEffect, useId, useRef, type KeyboardEvent } from 'react';
+import { GoalPicker } from '../components/GoalDial';
+import { ArrowRightIcon, ArrowUpIcon, SlidersIcon } from '../components/Icons';
 import {
-  EXERCISE_SUGGESTIONS,
   MAX_EXERCISE_LENGTH,
-  MAX_GOAL,
-  MIN_GOAL,
-  TARGET_PRESETS,
-  finalizeExercise,
-  parseTarget,
   sanitizeExercise,
-  sanitizeTargetInput,
-  type Draft,
+  type HapticLevel,
 } from '../lib/session';
 
 interface SetupScreenProps {
-  draft: Draft;
-  onDraftChange: (next: Draft) => void;
-  onStart: (exercise: string, goal: number) => void;
+  exercise: string;
+  goal: number;
+  haptic: HapticLevel;
+  onExerciseChange: (value: string) => void;
+  onGoalChange: (goal: number) => void;
+  onGoalCommit: (goal: number) => void;
+  onStart: () => void;
+  onOpenSettings: () => void;
 }
 
-export function SetupScreen({ draft, onDraftChange, onStart }: SetupScreenProps) {
-  const target = parseTarget(draft.target);
-  const normalizedExercise = finalizeExercise(draft.exercise).toLowerCase();
-  const numericTarget = target ?? 0;
+export function SetupScreen({
+  exercise,
+  goal,
+  haptic,
+  onExerciseChange,
+  onGoalChange,
+  onGoalCommit,
+  onStart,
+  onOpenSettings,
+}: SetupScreenProps) {
+  const exerciseId = `setup-exercise-${useId().replace(/:/g, '')}`;
+  const titleRef = useRef<HTMLHeadingElement>(null);
 
-  const setTarget = (value: string) => {
-    onDraftChange({ ...draft, target: sanitizeTargetInput(value) });
-  };
+  // When the screen opens with no focus target, start at the heading.
+  useEffect(() => {
+    if (document.activeElement === document.body) {
+      titleRef.current?.focus({ preventScroll: true });
+    }
+  }, []);
 
-  const stepTarget = (delta: number) => {
-    const next = Math.min(MAX_GOAL, Math.max(MIN_GOAL, numericTarget + delta));
-    setTarget(String(next));
-  };
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (target === null) return;
-    onStart(finalizeExercise(draft.exercise), target);
+  const handleExerciseKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      onStart();
+    }
   };
 
   return (
     <section className="screen setup-screen" aria-labelledby="setup-title">
-      <TopBar phase="setup" />
+      <header className="screen-top">
+        <div className="brand">
+          <span className="brand-mark" aria-hidden="true">
+            <ArrowUpIcon />
+          </span>
+          <span className="brand-name">ONE MORE</span>
+        </div>
+        <button
+          type="button"
+          className="icon-button"
+          onClick={onOpenSettings}
+          aria-label="Open feedback settings"
+        >
+          <SlidersIcon />
+        </button>
+      </header>
 
-      <form className="setup-content" onSubmit={handleSubmit} noValidate>
-        <div className="intro">
-          <p className="eyebrow">
-            <span className="eyebrow-rule" aria-hidden="true" />
-            NEW SESSION
-          </p>
-          <h1 id="setup-title" className="hero-title">
-            SET YOUR <br />
-            <span className="accent">TARGET.</span>
+      <div className="setup-body">
+        <div className="setup-intro">
+          <p className="eyebrow">NEW SET</p>
+          <h1 id="setup-title" className="setup-title" ref={titleRef} tabIndex={-1}>
+            SET YOUR <span>GOAL.</span>
           </h1>
-          <p className="lede">Choose a goal, name your exercise, and count every rep.</p>
         </div>
 
-        <div className="setup-fields">
-          <div className="panel">
-            <label className="field-label" htmlFor="exercise-input">
-              EXERCISE
-              <span className="field-optional">OPTIONAL</span>
-            </label>
-            <input
-              id="exercise-input"
-              className="text-input"
-              type="text"
-              value={draft.exercise}
-              onChange={(event) => {
-                onDraftChange({ ...draft, exercise: sanitizeExercise(event.target.value) });
-              }}
-              placeholder="e.g. Neck Flexors"
-              maxLength={MAX_EXERCISE_LENGTH}
-              autoComplete="off"
-              autoCapitalize="words"
-              spellCheck={false}
-              enterKeyHint="done"
-            />
-            <div className="chip-row" role="group" aria-label="Exercise suggestions">
-              {EXERCISE_SUGGESTIONS.map((option) => {
-                const isActive = normalizedExercise === option.toLowerCase();
-                return (
-                  <button
-                    key={option}
-                    type="button"
-                    data-haptic="selection"
-                    className={`chip${isActive ? ' is-active' : ''}`}
-                    aria-pressed={isActive}
-                    onClick={() => onDraftChange({ ...draft, exercise: option })}
-                  >
-                    {option}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+        <GoalPicker
+          value={goal}
+          onChange={onGoalChange}
+          onCommit={onGoalCommit}
+          haptic={haptic}
+        />
 
-          <div className="panel target-panel">
-            <div className="label-row">
-              <label className="field-label" htmlFor="target-input">
-                TARGET REPS
-              </label>
-              <span className="target-range">1–9,999</span>
-            </div>
-
-            <div className="target-row">
-              <input
-                id="target-input"
-                className="target-input"
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                value={draft.target}
-                onChange={(event) => setTarget(event.target.value)}
-                placeholder="50"
-                maxLength={4}
-                autoComplete="off"
-                autoCorrect="off"
-                spellCheck={false}
-                enterKeyHint="go"
-                aria-invalid={target === null}
-                aria-describedby={target === null ? 'target-error' : undefined}
-              />
-              <div className="stepper" role="group" aria-label="Adjust target">
-                <button
-                  type="button"
-                  data-haptic="selection"
-                  className="step-button"
-                  onClick={() => stepTarget(-1)}
-                  disabled={numericTarget <= MIN_GOAL}
-                  aria-label="Decrease target by 1"
-                >
-                  <MinusIcon />
-                </button>
-                <button
-                  type="button"
-                  data-haptic="selection"
-                  className="step-button"
-                  onClick={() => stepTarget(1)}
-                  disabled={numericTarget >= MAX_GOAL}
-                  aria-label="Increase target by 1"
-                >
-                  <PlusIcon />
-                </button>
-              </div>
-            </div>
-
-            {target === null && (
-              <p id="target-error" className="field-error" role="alert">
-                Enter a target from 1 to 9,999 reps.
-              </p>
-            )}
-
-            <div className="preset-row" role="group" aria-label="Target presets">
-              {TARGET_PRESETS.map((preset) => {
-                const isActive = target === preset;
-                return (
-                  <button
-                    key={preset}
-                    type="button"
-                    data-haptic="selection"
-                    className={`preset-button${isActive ? ' is-active' : ''}`}
-                    aria-pressed={isActive}
-                    onClick={() => setTarget(String(preset))}
-                  >
-                    {preset}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+        <div className="exercise-field">
+          <label className="field-label" htmlFor={exerciseId}>
+            <span>EXERCISE</span>
+            <span>OPTIONAL</span>
+          </label>
+          <input
+            id={exerciseId}
+            className="exercise-input"
+            type="text"
+            value={exercise}
+            onChange={(event) => onExerciseChange(sanitizeExercise(event.target.value))}
+            onKeyDown={handleExerciseKeyDown}
+            placeholder="e.g. Pull-ups"
+            maxLength={MAX_EXERCISE_LENGTH}
+            autoComplete="off"
+            autoCapitalize="words"
+            spellCheck={false}
+            enterKeyHint="done"
+          />
         </div>
 
-        <div className="setup-actions">
-          <button type="submit" className="primary-button" disabled={target === null}>
-            <span>START SET</span>
-            <span className="button-icon" aria-hidden="true">
-              <ArrowRightIcon />
-            </span>
-          </button>
-        </div>
-      </form>
+        <button type="button" className="primary-button start-button" onClick={onStart}>
+          <span>START SET</span>
+          <span className="button-icon" aria-hidden="true">
+            <ArrowRightIcon />
+          </span>
+        </button>
+      </div>
     </section>
   );
 }
