@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActiveScreen } from './screens/ActiveScreen';
 import { CompleteScreen } from './screens/CompleteScreen';
 import { SetupScreen } from './screens/SetupScreen';
-import { impact, notify, selection } from './lib/haptics';
+import { impact, notifySuccess, selection } from './lib/haptics';
 import {
   finalizeExercise,
   loadDraft,
@@ -63,16 +63,17 @@ export default function App() {
 
   useEffect(() => clearUndoTimer, [clearUndoTimer]);
 
-  // Tick feedback for the small controls. The main action buttons fire their
-  // own haptics in the handlers below, so they are not listed here.
+  // Small controls declare their haptic with data-haptic. The main action
+  // buttons fire their own haptics in the handlers below.
   useEffect(() => {
     const handleClick = (event: MouseEvent) => {
       const button = (event.target as Element | null)?.closest<HTMLButtonElement>('button');
       if (!button || button.disabled) return;
 
-      if (button.matches('.chip, .preset-button, .step-button')) {
+      const mode = button.dataset.haptic;
+      if (mode === 'selection') {
         selection();
-      } else if (button.matches('.edit-button, .icon-button, .text-button, .ghost-button')) {
+      } else if (mode === 'light') {
         impact('light');
       }
     };
@@ -110,7 +111,7 @@ export default function App() {
     clearUndo();
 
     if (completes) {
-      notify('success');
+      notifySuccess();
     } else if (current.goal - nextReps <= 3) {
       impact('medium');
     } else {
@@ -139,7 +140,7 @@ export default function App() {
       setUndoReps(null);
       undoTimeoutRef.current = null;
     }, UNDO_WINDOW_MS);
-    impact('medium');
+    impact('heavy');
   }, [clearUndoTimer, commitSession]);
 
   const undoReset = useCallback(() => {
@@ -166,7 +167,7 @@ export default function App() {
 
       if (goal <= current.reps) {
         commitSession({ ...current, exercise: cleanExercise, goal, reps: goal, phase: 'complete' });
-        notify('success');
+        notifySuccess();
       } else {
         commitSession({ ...current, exercise: cleanExercise, goal });
         impact('medium');

@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { impact } from '../lib/haptics';
 
 interface BottomSheetProps {
   labelledBy: string;
@@ -40,6 +41,7 @@ export function BottomSheet({ labelledBy, onClose, children }: BottomSheetProps)
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
+        impact('light');
         onCloseRef.current();
         return;
       }
@@ -81,7 +83,10 @@ export function BottomSheet({ labelledBy, onClose, children }: BottomSheetProps)
     <div
       className="sheet-backdrop"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onCloseRef.current();
+        if (event.target === event.currentTarget) {
+          impact('light');
+          onCloseRef.current();
+        }
       }}
     >
       <div
