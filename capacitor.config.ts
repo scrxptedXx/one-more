@@ -4,9 +4,9 @@ const config: CapacitorConfig = {
   appId: 'com.onemore.repcounter',
   appName: 'One More',
   webDir: 'dist',
-  backgroundColor: '#060807',
+  backgroundColor: '#050706',
   ios: {
-    backgroundColor: '#060807',
+    backgroundColor: '#050706',
     contentInset: 'never',
     allowsLinkPreview: false,
   },
