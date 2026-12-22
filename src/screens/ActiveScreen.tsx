@@ -109,6 +109,7 @@ export function ActiveScreen({
         </div>
         <button
           type="button"
+          data-haptic="light"
           className="edit-button"
           onClick={() => setEditOpen(true)}
           aria-label="Edit exercise or goal"

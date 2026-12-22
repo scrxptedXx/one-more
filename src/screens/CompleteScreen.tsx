@@ -121,7 +121,7 @@ export function CompleteScreen({ session, celebrationKey, onAgain, onChangeGoal 
             <ResetIcon />
           </span>
         </button>
-        <button type="button" className="text-button" onClick={onChangeGoal}>
+        <button type="button" data-haptic="light" className="text-button" onClick={onChangeGoal}>
           Change goal
         </button>
       </div>
