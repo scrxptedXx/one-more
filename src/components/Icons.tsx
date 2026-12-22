@@ -22,7 +22,7 @@ function Icon({ children, ...props }: IconProps & { children: ReactNode }) {
 
 export function ArrowUpIcon(props: IconProps) {
   return (
-    <Icon strokeWidth={3} {...props}>
+    <Icon strokeWidth={3.2} {...props}>
       <path d="M12 19V5" />
       <path d="m6 11 6-6 6 6" />
     </Icon>
@@ -34,15 +34,6 @@ export function ArrowRightIcon(props: IconProps) {
     <Icon {...props}>
       <path d="M4 12h15" />
       <path d="m13 6 6 6-6 6" />
-    </Icon>
-  );
-}
-
-export function PencilIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M4 20h4L19 9a2.83 2.83 0 1 0-4-4L4 16v4Z" />
-      <path d="m13.5 6.5 4 4" />
     </Icon>
   );
 }
@@ -73,14 +64,6 @@ export function ResetIcon(props: IconProps) {
   );
 }
 
-export function CheckIcon(props: IconProps) {
-  return (
-    <Icon strokeWidth={3} {...props}>
-      <path d="m5 12.5 4.5 4.5L19 7.5" />
-    </Icon>
-  );
-}
-
 export function CloseIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -95,6 +78,19 @@ export function UndoIcon(props: IconProps) {
     <Icon {...props}>
       <path d="M9 14 4 9l5-5" />
       <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
+    </Icon>
+  );
+}
+
+export function SlidersIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 7h9" />
+      <path d="M17 7h3" />
+      <path d="M4 17h3" />
+      <path d="M11 17h9" />
+      <circle cx="15" cy="7" r="2" />
+      <circle cx="9" cy="17" r="2" />
     </Icon>
   );
 }
