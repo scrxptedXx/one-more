@@ -85,6 +85,7 @@ export function SetupScreen({ draft, onDraftChange, onStart }: SetupScreenProps)
                   <button
                     key={option}
                     type="button"
+                    data-haptic="selection"
                     className={`chip${isActive ? ' is-active' : ''}`}
                     aria-pressed={isActive}
                     onClick={() => onDraftChange({ ...draft, exercise: option })}
@@ -125,6 +126,7 @@ export function SetupScreen({ draft, onDraftChange, onStart }: SetupScreenProps)
               <div className="stepper" role="group" aria-label="Adjust target">
                 <button
                   type="button"
+                  data-haptic="selection"
                   className="step-button"
                   onClick={() => stepTarget(-1)}
                   disabled={numericTarget <= MIN_GOAL}
@@ -134,6 +136,7 @@ export function SetupScreen({ draft, onDraftChange, onStart }: SetupScreenProps)
                 </button>
                 <button
                   type="button"
+                  data-haptic="selection"
                   className="step-button"
                   onClick={() => stepTarget(1)}
                   disabled={numericTarget >= MAX_GOAL}
@@ -157,6 +160,7 @@ export function SetupScreen({ draft, onDraftChange, onStart }: SetupScreenProps)
                   <button
                     key={preset}
                     type="button"
+                    data-haptic="selection"
                     className={`preset-button${isActive ? ' is-active' : ''}`}
                     aria-pressed={isActive}
                     onClick={() => setTarget(String(preset))}

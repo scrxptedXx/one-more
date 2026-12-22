@@ -46,7 +46,13 @@ export function EditSheet({ exercise, goal, reps, onClose, onSave }: EditSheetPr
         <h2 id="edit-sheet-title" className="sheet-title">
           EDIT SET
         </h2>
-        <button type="button" className="icon-button icon-button--small" onClick={onClose} aria-label="Close edit set">
+        <button
+          type="button"
+          data-haptic="light"
+          className="icon-button icon-button--small"
+          onClick={onClose}
+          aria-label="Close edit set"
+        >
           <CloseIcon />
         </button>
       </div>
@@ -79,6 +85,7 @@ export function EditSheet({ exercise, goal, reps, onClose, onSave }: EditSheetPr
           <div className="sheet-target-row">
             <button
               type="button"
+              data-haptic="selection"
               className="step-button"
               onClick={() => stepTarget(-1)}
               disabled={numericTarget <= MIN_GOAL}
@@ -105,6 +112,7 @@ export function EditSheet({ exercise, goal, reps, onClose, onSave }: EditSheetPr
             />
             <button
               type="button"
+              data-haptic="selection"
               className="step-button"
               onClick={() => stepTarget(1)}
               disabled={numericTarget >= MAX_GOAL}
@@ -127,6 +135,7 @@ export function EditSheet({ exercise, goal, reps, onClose, onSave }: EditSheetPr
                 <button
                   key={preset}
                   type="button"
+                  data-haptic="selection"
                   className={`preset-button${isActive ? ' is-active' : ''}`}
                   aria-pressed={isActive}
                   onClick={() => setTargetValue(String(preset))}
@@ -148,7 +157,7 @@ export function EditSheet({ exercise, goal, reps, onClose, onSave }: EditSheetPr
           <button type="submit" className="primary-button primary-button--center" disabled={!valid}>
             SAVE CHANGES
           </button>
-          <button type="button" className="ghost-button" onClick={onClose}>
+          <button type="button" data-haptic="light" className="ghost-button" onClick={onClose}>
             CANCEL
           </button>
         </div>
